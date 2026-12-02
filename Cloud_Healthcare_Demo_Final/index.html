@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Offline-first educational demonstration of cloud computing in healthcare.">
+  <title>CareCloud | Healthcare Cloud Demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Login is shown first. The application shell appears after a role is selected. -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="brand brand-login"><span class="brand-mark">+</span><span>CareCloud</span></div>
+      <p class="eyebrow">HEALTHCARE CLOUD SIMULATOR</p>
+      <h1>Care, connected.</h1>
+      <p class="login-copy">A local demonstration of how healthcare teams can organize patient records, appointments and cloud synchronisation.</p>
+      <form id="loginForm" class="login-form">
+        <label for="userName">Your name</label>
+        <input id="userName" name="userName" type="text" placeholder="e.g. Asha Rao" maxlength="48" required autocomplete="name">
+        <label>Choose your role</label>
+        <div class="role-picker" role="group" aria-label="Choose role">
+          <button type="button" class="role-option selected" data-role="Doctor" aria-pressed="true"><span class="role-icon">D</span><span>Doctor</span></button>
+          <button type="button" class="role-option" data-role="Patient" aria-pressed="false"><span class="role-icon">P</span><span>Patient</span></button>
+          <button type="button" class="role-option" data-role="Admin" aria-pressed="false"><span class="role-icon">A</span><span>Admin</span></button>
+        </div>
+        <button type="submit" class="btn btn-primary login-submit">Enter demo <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="demo-note"><strong>Demo only:</strong> no password, server or real patient data is used. Try the sample patient name <b>Asha Rao</b> with the Patient role.</p>
+    </div>
+    <div class="login-side">
+      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+      <div class="login-side-content">
+        <span class="side-kicker">ONE WORKSPACE</span>
+        <h2>Better access.<br>Better coordination.</h2>
+        <p>Explore a simplified healthcare workflow powered by cloud concepts.</p>
+        <div class="mini-flow"><span>Patient</span><i>↔</i><span>Care team</span><i>↔</i><span>Cloud</span></div>
+      </div>
+      <span class="side-foot">EDUCATIONAL MINI PROJECT</span>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand sidebar-brand" href="#dashboard" aria-label="CareCloud home"><span class="brand-mark">+</span><span>CareCloud</span></a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-page="dashboard"><span class="nav-icon">▦</span>Dashboard</button>
+        <button class="nav-link" data-page="patients"><span class="nav-icon">♙</span>Patient records</button>
+        <button class="nav-link" data-page="appointments"><span class="nav-icon">▣</span>Appointments</button>
+        <button class="nav-link" data-page="sync"><span class="nav-icon">↻</span>Cloud sync<span id="pendingNavBadge" class="nav-badge hidden">0</span></button>
+        <button class="nav-link" data-page="benefits"><span class="nav-icon">◇</span>Cloud benefits</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-mini"><span class="privacy-dot"></span><div><strong>Demo environment</strong><small>Local browser storage</small></div></div>
+        <button id="logoutBtn" class="logout-btn"><span>↪</span> Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="mobile-menu" aria-label="Toggle navigation">☰</button>
+          <div><p class="top-eyebrow">HEALTHCARE OPERATIONS</p><h2 id="pageTitle">Dashboard</h2></div>
+        </div>
+        <div class="topbar-right">
+          <button id="headerCloudStatus" class="cloud-pill" title="Open cloud sync page"><span class="status-dot"></span><span id="headerCloudText">Cloud Online</span></button>
+          <div class="user-chip"><span id="userInitials" class="avatar">DR</span><span class="user-meta"><strong id="currentUserName">Doctor</strong><small id="currentUserRole">Doctor</small></span></div>
+        </div>
+      </header>
+
+      <div class="demo-alert"><span class="alert-symbol">i</span><span><strong>Simulation notice:</strong> records are stored in this browser's localStorage. No real cloud server, network transfer or cryptographic encryption is used.</span></div>
+
+      <section id="page-dashboard" class="page-section">
+        <div class="page-intro"><div><p class="eyebrow">OVERVIEW</p><h1 id="welcomeTitle">Good afternoon</h1><p id="welcomeCopy">Here is what is happening across your care workspace.</p></div><div class="date-chip" id="todayLabel"></div></div>
+        <div id="statsGrid" class="stats-grid"></div>
+        <div class="dashboard-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><p class="eyebrow">ACTIVITY</p><h3>Appointments this week</h3></div><span class="panel-tag">Last 7 days</span></div>
+            <div id="weeklyChart" class="weekly-chart" aria-label="Appointments per day for the last seven days"></div>
+          </article>
+          <article class="panel activity-panel">
+            <div class="panel-heading"><div><p class="eyebrow">LIVE FEED</p><h3>Recent activity</h3></div><span class="live-label"><i></i>Live</span></div>
+            <div id="activityList" class="activity-list"></div>
+          </article>
+        </div>
+        <div class="dashboard-bottom">
+          <article class="panel cloud-summary">
+            <div class="summary-icon">☁</div><div class="summary-copy"><h3>Cloud workspace</h3><p id="dashboardSyncMessage">All demo records are synchronised.</p></div><button class="btn btn-outline" data-go="sync">View sync <span>→</span></button>
+          </article>
+          <article id="quickPanel" class="panel quick-panel"><div id="quickIntro"><p id="quickEyebrow" class="eyebrow">QUICK ACTIONS</p><h3 id="quickTitle">Keep care moving</h3></div><div class="quick-actions"><button class="quick-action" data-go="patients"><span id="quickPatientIcon">＋</span><span id="quickPatientText">Add patient</span></button><button class="quick-action" data-go="appointments"><span>▣</span><span id="quickAppointmentText">Book appointment</span></button></div></article>
+        </div>
+      </section>
+
+      <section id="page-patients" class="page-section hidden">
+        <div class="page-intro"><div><p class="eyebrow">PATIENT DIRECTORY</p><h1>Patient records</h1><p>Manage sample patient information in the local cloud simulation.</p></div><div id="patientSecurityBadges" class="security-badges"><span>☁ Stored on Cloud*</span><span>◈ Encrypted*</span><span>✓ Synced</span></div></div>
+        <div class="records-toolbar panel"><div class="search-wrap"><span>⌕</span><input id="patientSearch" type="search" placeholder="Search by name or disease..." aria-label="Search patients"></div><select id="patientFilter" aria-label="Filter patient status"><option value="all">All statuses</option><option value="Stable">Stable</option><option value="Monitoring">Monitoring</option><option value="Critical">Critical</option></select><button id="openAddPatient" class="btn btn-primary">＋ Add patient</button></div>
+        <div class="panel table-panel"><div class="panel-heading table-heading"><div><p class="eyebrow">RECORDS</p><h3>Patient directory <span id="patientCount" class="count-chip">0</span></h3></div><span class="small-muted">Sample data only</span></div><div class="table-scroll"><table><thead><tr><th>Patient</th><th>Age</th><th>Condition</th><th>Status</th><th>Sync</th><th>Actions</th></tr></thead><tbody id="patientsTable"></tbody></table></div><div id="patientEmpty" class="empty-state hidden"><span>♙</span><h3>No patient records found</h3><p>Try another search or add a new patient record.</p></div></div>
+        <p class="footnote">*Cloud storage and encryption labels are simulated for teaching. The actual demo data remains in local browser storage.</p>
+      </section>
+
+      <section id="page-appointments" class="page-section hidden">
+        <div class="page-intro"><div><p class="eyebrow">CARE SCHEDULING</p><h1>Appointments</h1><p>Schedule a consultation and manage the clinic calendar.</p></div><div class="appointment-total"><strong id="appointmentTotal">0</strong><span>total bookings</span></div></div>
+        <div class="appointment-layout">
+          <article class="panel form-panel"><div class="panel-heading"><div><p class="eyebrow">NEW BOOKING</p><h3>Book an appointment</h3></div><span class="form-icon">＋</span></div>
+            <form id="appointmentForm" class="stack-form">
+              <label for="appointmentPatient">Patient name</label><input id="appointmentPatient" list="patientSuggestions" placeholder="Enter or select a patient" required maxlength="48"><datalist id="patientSuggestions"></datalist>
+              <label for="appointmentDoctor">Doctor</label><select id="appointmentDoctor" required></select>
+              <div class="two-fields"><div><label for="appointmentDate">Date</label><input id="appointmentDate" type="date" required></div><div><label for="appointmentTime">Time</label><input id="appointmentTime" type="time" required></div></div>
+              <button type="submit" class="btn btn-primary full-btn">Confirm booking <span>→</span></button>
+              <p class="form-hint">Appointments are saved locally and added to the dashboard chart.</p>
+            </form>
+          </article>
+          <article class="panel appointments-list-panel"><div class="panel-heading"><div><p class="eyebrow">SCHEDULE</p><h3>Appointment list</h3></div><select id="appointmentFilter" class="compact-select" aria-label="Filter appointments"><option value="all">All</option><option value="Scheduled">Scheduled</option><option value="Cancelled">Cancelled</option></select></div><div id="appointmentsList" class="appointments-list"></div></article>
+        </div>
+      </section>
+
+      <section id="page-sync" class="page-section hidden">
+        <div class="page-intro"><div><p class="eyebrow">CONNECTIVITY CONTROL</p><h1>Cloud sync centre</h1><p>Simulate how records queue locally when connectivity is unavailable.</p></div><div class="sync-status-large" id="syncStatusLarge"><span class="status-dot"></span><strong>Cloud Online</strong></div></div>
+        <div class="sync-grid">
+          <article class="panel connection-panel"><div class="connection-top"><div class="cloud-illustration">☁</div><div><p class="eyebrow">CONNECTION STATUS</p><h2 id="connectionHeading">You are connected</h2><p id="connectionDescription">New changes can be marked as synchronised in this demo.</p></div></div><div class="connection-toggle-row"><div><strong>Cloud connection</strong><small>Toggle to simulate network availability</small></div><button id="connectionToggle" class="toggle-switch" role="switch" aria-checked="true" aria-label="Toggle cloud connection"><span></span></button></div><div id="syncProgress" class="sync-progress hidden"><div class="progress-label"><span id="syncProgressText">Syncing to Cloud...</span><strong id="syncProgressPercent">0%</strong></div><div class="progress-track"><span id="syncProgressBar"></span></div></div><div id="syncResult" class="sync-result"><span>✓</span><div><strong>All Synced</strong><small>Your demo records are up to date.</small></div></div></article>
+          <article class="panel sync-details-panel"><p class="eyebrow">SYNC QUEUE</p><h3>Local & cloud state</h3><div class="sync-metric"><span>Pending changes</span><strong id="pendingCount">0</strong></div><div class="sync-metric"><span>Synced records</span><strong id="syncedCount">0</strong></div><div class="sync-metric"><span>Last sync</span><strong id="lastSyncTime">Just now</strong></div><button id="manualSyncBtn" class="btn btn-primary full-btn">Sync pending data <span>↻</span></button><p class="form-hint">The transfer is simulated with a short animation. No data leaves this device.</p></article>
+        </div>
+        <article class="panel sync-explainer"><p class="eyebrow">HOW CLOUD SYNC WORKS</p><h3>From your device to shared access</h3><div class="sync-steps"><div class="sync-step active"><span>01</span><strong>Local change</strong><small>A user creates or edits a record.</small></div><i>→</i><div class="sync-step"><span>02</span><strong>Sync queue</strong><small>Offline changes wait safely in this demo.</small></div><i>→</i><div class="sync-step"><span>03</span><strong>Cloud saved</strong><small>When online, pending items are marked synced.</small></div></div></article>
+      </section>
+
+      <section id="page-benefits" class="page-section hidden">
+        <div class="page-intro"><div><p class="eyebrow">WHY CLOUD?</p><h1>Benefits for better care</h1><p>How cloud computing can support connected healthcare services.</p></div><span class="benefits-label">CLOUD COMPUTING</span></div>
+        <div class="benefit-grid">
+          <article class="benefit-card"><span class="benefit-icon">⌖</span><p class="eyebrow">01 / ACCESS</p><h3>Anywhere access</h3><p>Authorised care teams can access up-to-date information from connected locations and devices, subject to access controls.</p></article>
+          <article class="benefit-card"><span class="benefit-icon">◈</span><p class="eyebrow">02 / SECURITY</p><h3>Data security</h3><p>Cloud systems can use identity controls, encryption, audit logs and consent policies to help protect sensitive health information.</p></article>
+          <article class="benefit-card"><span class="benefit-icon">₹</span><p class="eyebrow">03 / ECONOMICS</p><h3>Cost saving</h3><p>Pay-as-you-use infrastructure can reduce upfront hardware investment and move spending towards operational costs.</p></article>
+          <article class="benefit-card"><span class="benefit-icon">↺</span><p class="eyebrow">04 / RESILIENCE</p><h3>Backup & recovery</h3><p>Managed backups and recovery plans can help restore records after device failure, accidental deletion or service disruption.</p></article>
+          <article class="benefit-card"><span class="benefit-icon">⌁</span><p class="eyebrow">05 / GROWTH</p><h3>Scalability</h3><p>Storage and computing capacity can expand as patient volumes, imaging files and connected facilities grow.</p></article>
+          <article class="benefit-card benefit-highlight"><span class="benefit-icon">+</span><p class="eyebrow">HEALTHCARE IMPACT</p><h3>More coordinated care</h3><p>When information is available to the right professional at the right time, teams can coordinate appointments, reports and follow-up more efficiently.</p></article>
+        </div>
+        <article class="panel service-model-panel"><div><p class="eyebrow">CLOUD SERVICE MODELS</p><h3>Three layers behind healthcare apps</h3></div><div class="service-models"><div><strong>SaaS</strong><span>Patient portal / EHR application</span></div><div><strong>PaaS</strong><span>App runtime / database services</span></div><div><strong>IaaS</strong><span>Virtual servers / storage / network</span></div></div></article>
+        <p class="footnote">Cloud benefits depend on architecture, contracts, security controls, connectivity and applicable healthcare laws. They are not automatic guarantees.</p>
+      </section>
+      <footer class="app-footer"><span>CareCloud · Healthcare Cloud Mini Project</span><span>Offline-first educational simulator · v1.0</span></footer>
+    </main>
+  </div>
+
+  <!-- Reusable patient form and details modal. -->
+  <div id="patientModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="patientModalTitle">
+    <div class="modal-card"><div class="modal-header"><div><p class="eyebrow">PATIENT MANAGEMENT</p><h2 id="patientModalTitle">Add patient</h2></div><button class="icon-button" data-close-modal="patientModal" aria-label="Close">×</button></div>
+      <form id="patientForm" class="stack-form"><label for="patientName">Patient name</label><input id="patientName" required maxlength="48" placeholder="Full name"><div class="two-fields"><div><label for="patientAge">Age</label><input id="patientAge" type="number" min="0" max="120" required placeholder="Age"></div><div><label for="patientStatus">Status</label><select id="patientStatus"><option>Stable</option><option>Monitoring</option><option>Critical</option></select></div></div><label for="patientDisease">Disease / condition</label><input id="patientDisease" required maxlength="80" placeholder="e.g. Hypertension"><div id="uploadFlow" class="upload-flow hidden"><div class="upload-stages"><span id="stageLocal" class="upload-stage current">Local</span><i>→</i><span id="stageUploading" class="upload-stage">Uploading</span><i>→</i><span id="stageCloud" class="upload-stage">Cloud saved</span></div><div class="progress-track"><span id="patientUploadBar"></span></div><small id="uploadStatusText">Saving record...</small></div><div class="modal-actions"><button type="button" class="btn btn-outline" data-close-modal="patientModal">Cancel</button><button id="savePatientBtn" type="submit" class="btn btn-primary">Save patient</button></div></form>
+    </div>
+  </div>
+  <div id="detailsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailsTitle"><div class="modal-card details-card"><div class="modal-header"><div><p class="eyebrow">PATIENT PROFILE</p><h2 id="detailsTitle">Patient details</h2></div><button class="icon-button" data-close-modal="detailsModal" aria-label="Close">×</button></div><div id="patientDetailsContent"></div></div></div>
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script src="script.js"></script>
+</body>
+</html>
